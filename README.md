@@ -24,7 +24,7 @@
 ## 📢 News
 
 - **[2026-11]** 🚀 Full training & evaluation code released (see below)!
-- **[2026-08]** 🎉 E-TIDE has been **accepted at IROS 2026**!
+- **[2026-08]** 🎉 E-TIDE has been **accepted at IROS 2026**, the IEEE/RSJ International Conference on Intelligent Robots and Systems (Pittsburgh, USA)!
 - **[2026-03]** 📄 Paper released on [arXiv](https://arxiv.org/abs/2603.27757).
 
 **🎉 The full E-TIDE training and evaluation code is out, and it's more flexible than ever!**
