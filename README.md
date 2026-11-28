@@ -25,9 +25,25 @@
 
 ## 📢 News
 
-- **[2026-11]** 🚀 Training & evaluation code released: 3 losses, 2 event representations, 2 model sizes. See [Getting Started](#getting-started).
+- **[2026-11]** 🚀 Full training & evaluation code released (see below)!
 - **[2026-08]** 🎉 E-TIDE has been **accepted at IROS 2026**!
 - **[2026-03]** 📄 Paper released on [arXiv](https://arxiv.org/abs/2603.27757).
+
+**🎉 The full E-TIDE training and evaluation code is out, and it's more flexible than ever!**
+
+- 🎛️ **3 loss functions:** polarity-aware focal loss (on occurrence maps), MSE, or L1 + SSIM, each paired with our temporal difference regularizer.
+- 🧩 **2 event representations:** binary occurrence maps or normalised event histograms. Switch with a single flag.
+- 📏 **2 model sizes:** the featherweight **0.43M** `normal` model, or the **44.7M** `large` model when you want more capacity.
+- 🎯 **Activity-masked gating:** point the channel gate at where the events actually are with `--gate-pooling activity`.
+- ✨ **…and more:** one-command resume, saved predictions, and auto-named run folders so experiments never overwrite each other.
+
+Mix and match in one line:
+
+```bash
+python train.py --config configs/etram_10to10.yaml --data histogram --size large --loss l1_ssim
+```
+
+👉 Jump to **[Getting Started](#getting-started)**.
 
 ## At a Glance
 
@@ -82,12 +98,6 @@ mkdir -p data && ln -s /path/to/etram_npz_10_10_binary_30hz_crop512_with_BG data
 
 python train.py --config configs/etram_10to10.yaml   # 10 -> 10 forecasting on eTraM
 python test.py --ckpt work_dirs/etram_10to10_occurrence_normal_plfl_global/checkpoints/best.pth
-```
-
-Switch the event representation (`occurrence` / `histogram`), model size (`normal` 0.43M / `large` 44.7M), loss (`plfl` / `mse` / `l1_ssim`) and gate pooling (`global` / `activity`) with one flag each:
-
-```bash
-python train.py --config configs/etram_10to10.yaml --data histogram --size large --loss l1_ssim
 ```
 
 See **[GETTING_STARTED.md](GETTING_STARTED.md)** for the data format, the occurrence and histogram representations, model sizes, loss options, resuming and saving predictions.
