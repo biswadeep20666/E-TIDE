@@ -1,0 +1,60 @@
+# E-TIDE on eTraM: 10 -> 10 forecasting of 2-channel (ON/OFF) event frames at 30 Hz,
+# 512x512 crops downsampled to 128x128.
+
+data:
+  # occurrence: binary maps in {0,1}, network outputs logits, Y_hat = sigmoid(S)
+  # histogram : normalised event counts in [0,1], network output used directly, Y_hat = S
+  representation: occurrence    # occurrence | histogram
+  roots:
+    occurrence: data/etram_npz_10_10_binary_30hz_crop512_with_BG
+    histogram: data/etram_10_10_128x128_normalized_hists_30hz_crop512_with_BG
+  height: 128
+  width: 128
+  t_in: 10              # T_in
+  t_out: 10             # T_out
+  num_workers: 4
+
+model:
+  # size sets C_s (per-step channels, D = T_in * C_s), n_s (encoder/decoder layers),
+  # core_dim (interaction-core width) and N_T (TIDE blocks):
+  #   normal: C_s=8,  n_s=2, core_dim=64,  N_T=4   (0.43M params, H' = H/2)
+  #   large : C_s=64, n_s=4, core_dim=512, N_T=8   (44.7M params, H' = H/4)
+  size: normal          # normal | large
+  in_channels: 2        # ON / OFF polarity
+  enc_kernel: 3
+  dec_kernel: 3
+  k1: 5                 # large-kernel depthwise conv
+  k2: 7                 # dilated depthwise conv
+  dilation: 3           # rho
+  gate_reduction: 16    # r
+  gate_pooling: global  # global | activity  (activity-masked pooling, Eqs. 11-13)
+  activity_quantile: 0.98   # q, used when gate_pooling = activity
+  ffn_ratio: 8          # e
+  drop: 0.0
+  drop_path: 0.2
+  layer_scale_init: 1.0e-2
+
+loss:
+  type: plfl                    # plfl | mse | l1_ssim   (plfl needs occurrence maps)
+  # plfl: polarity-aware focal loss on the logits
+  focal_alpha: 0.75             # alpha
+  focal_gamma: 2.0              # gamma
+  polarity_weights: [0.5, 0.5]  # (lambda_+, lambda_-)
+  # mse / l1_ssim are computed on the prediction Y_hat (see data.representation)
+  # l1_ssim: (1 - ssim_weight) * L1 + ssim_weight * clamp((1 - SSIM) / 2, 0, 1)
+  ssim_weight: 0.5
+  ssim_window: 11
+  # added to every loss type: + ddr_weight * L_DDR
+  ddr_weight: 0.1               # alpha_DDR
+  ddr_tau: 0.1                  # tau
+
+train:
+  epochs: 20
+  batch_size: 4
+  optimizer: adam
+  lr: 1.0e-3
+  weight_decay: 0.0
+  scheduler: onecycle           # stepped every iteration
+  final_div_factor: 1.0e+4
+  seed: 42
+  work_dir: work_dirs/etram_10to10_{data}_{size}_{loss}_{pooling}   # placeholders filled from the config

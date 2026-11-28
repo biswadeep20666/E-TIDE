@@ -10,6 +10,24 @@
 
 ---
 
+## 🔥 What's New
+
+**🎉 The full E-TIDE training and evaluation code is out, and it's more flexible than ever!**
+
+- 🎛️ **3 loss functions:** polarity-aware focal loss (on occurrence maps), MSE, or L1 + SSIM, each paired with our temporal difference regularizer.
+- 🧩 **2 event representations:** binary occurrence maps or normalised event histograms. Switch with a single flag.
+- 📏 **2 model sizes:** the featherweight **0.43M** `normal` model, or the **44.7M** `large` model when you want more capacity.
+- 🎯 **Activity-masked gating:** point the channel gate at where the events actually are with `--gate-pooling activity`.
+- ✨ **…and more:** one-command resume, saved predictions, and auto-named run folders so experiments never overwrite each other.
+
+Mix and match in one line:
+
+```bash
+python train.py --config configs/etram_10to10.yaml --data histogram --size large --loss l1_ssim
+```
+
+👉 Jump to **[Getting Started](#getting-started)**.
+
 ## At a Glance
 
 ### ⚡ One pass. Zero diffusion.
@@ -52,15 +70,43 @@ https://github.com/user-attachments/assets/af13cbe7-ce6c-462a-8be7-2e9e8df6d417
   <sub>Qualitative rollout of future event representations predicted by E-TIDE.</sub>
 </p>
 
+## Getting Started
+
+```bash
+git clone https://github.com/biswadeep20666/E-TIDE.git && cd E-TIDE
+pip install -r requirements.txt                      # PyTorch >= 2.0, numpy, pyyaml, tqdm
+
+# Put the eTraM .npz clips (train/ val/ test/) under data/, e.g.
+mkdir -p data && ln -s /path/to/etram_npz_10_10_binary_30hz_crop512_with_BG data/
+
+python train.py --config configs/etram_10to10.yaml   # 10 -> 10 forecasting on eTraM
+python test.py --ckpt work_dirs/etram_10to10_occurrence_normal_plfl_global/checkpoints/best.pth
+```
+
+See **[GETTING_STARTED.md](GETTING_STARTED.md)** for the data format, the occurrence and histogram representations, model sizes, loss options, resuming and saving predictions.
+
 ## Release Status
 
-- [ ] Training and evaluation code
+- [x] Training and evaluation code
 - [ ] Pretrained checkpoints
 - [ ] Data preparation instructions
 - [ ] Reproducible benchmark scripts
 
-Code and trained models will be released here.
+Pretrained models will be released here.
+
+## Acknowledgements
+
+Parts of our code implementation were inspired by [OpenSTL](https://github.com/chengtan9907/OpenSTL), an open-source toolbox for spatiotemporal predictive learning. Go check out the great work they are doing! 🙌
 
 ## Citation
 
-The BibTeX entry will be added when the camera-ready paper is publicly available.
+If you find E-TIDE useful in your research, please cite our paper:
+
+```bibtex
+@article{sen2026etide,
+  title   = {E-TIDE: Fast, Structure-Preserving Motion Forecasting from Event Sequences},
+  author  = {Sen, Biswadeep and Cottereau, Benoit R. and Cuperlier, Nicolas and Sim, Terence},
+  journal = {arXiv preprint arXiv:2603.27757},
+  year    = {2026}
+}
+```
