@@ -128,3 +128,8 @@ If you find E-TIDE useful in your research, please cite our paper:
   doi       = {10.1109/IROS61738.2026.11776467}
 }
 ```
+
+## License
+
+This project is released under the [Apache License 2.0](LICENSE).
+Copyright © 2026 Biswadeep Sen, Benoit R. Cottereau, Nicolas Cuperlier and Terence Sim.
