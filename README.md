@@ -1,10 +1,18 @@
 <div align="center">
 
-# 🌊 E-TIDE 💫
+# 🌊 E-TIDE
 
-## Fast, Structure-Preserving Motion Forecasting from Event Sequences
+### Fast, Structure-Preserving Motion Forecasting from Event Sequences
 
-### Official implementation of our IROS 2026 paper
+**Biswadeep Sen**<sup>1,2</sup> · **Benoit R. Cottereau**<sup>2,3</sup> · **Nicolas Cuperlier**<sup>2,4</sup> · **Terence Sim**<sup>1,2</sup>
+
+<sup>1</sup>National University of Singapore · <sup>2</sup>IPAL, CNRS IRL 2955 · <sup>3</sup>CerCo, CNRS UMR 5549 · <sup>4</sup>ETIS, CY Cergy Paris Université
+
+[![IROS 2026](https://img.shields.io/badge/IROS-2026-0b5394)](https://arxiv.org/abs/2603.27757)
+[![arXiv](https://img.shields.io/badge/arXiv-2603.27757-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2603.27757)
+![Params](https://img.shields.io/badge/params-0.4M-2ea44f)
+![Latency](https://img.shields.io/badge/latency-3.1%20ms-2ea44f)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c?logo=pytorch&logoColor=white)
 
 <img src="assets/etide_forecast_loop.gif" alt="E-TIDE forecasting future events on eTraM: ground truth on the left, E-TIDE forecast on the right" width="100%" />
 
