@@ -8,7 +8,7 @@
 
 <img src="assets/etide_forecast.gif" alt="E-TIDE forecasting future events on eTraM: ground truth on the left, E-TIDE forecast on the right" width="100%" />
 
-<sub><b>Left:</b> ground truth · <b>Right:</b> E-TIDE forecast. Both sides start with the same observed input frames, then E-TIDE predicts the future events. Red = ON events, blue = OFF events.</sub>
+<sub><b>Left:</b> ground truth · <b>Right:</b> E-TIDE forecast of future events. Red = ON events, blue = OFF events.</sub>
 
 </div>
 
