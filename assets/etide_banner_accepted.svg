@@ -1,10 +1,10 @@
 <svg
         width="854"
-        height="220"
+        height="196"
         xmlns="http://www.w3.org/2000/svg"
         xmlns:xlink="http://www.w3.org/1999/xlink"
         style="z-index:1;position:relative"
-        viewBox="0 0 854 220"
+        viewBox="0 0 854 196"
       >
         <style>
       .text {   font-size: 72px;   font-weight: 700;   font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji;  } .desc {   font-size: 20px;   font-weight: 500;   font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji;  } 
@@ -42,6 +42,6 @@
           </animate>
         </path>
       </g>
-         <text text-anchor="middle" dominant-baseline="middle" x="50%" y="36%" class="text" style="fill:#ffffff;" stroke="none" >🌊 E-TIDE</text>
-        <text text-anchor="middle" dominant-baseline="middle" x="50%" y="58%" class="desc" style="fill:#ffffff;">IROS 2026 · Pittsburgh</text>
+         <text text-anchor="middle" dominant-baseline="middle" x="50%" y="79" class="text" style="fill:#ffffff;" stroke="none" >🌊 E-TIDE</text>
+        <text text-anchor="middle" dominant-baseline="middle" x="50%" y="128" class="desc" style="fill:#ffffff;">Accepted at IROS 2026 · Pittsburgh</text>
       </svg>

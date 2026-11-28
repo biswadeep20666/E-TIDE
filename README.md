@@ -1,10 +1,8 @@
 <div align="center">
 
-<a href="https://ieeexplore.ieee.org/abstract/document/11776467"><img src="assets/etide_banner_wave.svg" alt="E-TIDE · IROS 2026 · Pittsburgh" width="100%" /></a>
+<a href="https://ieeexplore.ieee.org/abstract/document/11776467"><img src="assets/etide_banner_accepted.svg" alt="E-TIDE · Accepted at IROS 2026 · Pittsburgh" width="100%" /></a>
 
 ### Fast, Structure-Preserving Motion Forecasting from Event Sequences
-
-[![IROS 2026](https://img.shields.io/badge/IROS%202026-Accepted-0b5394?style=for-the-badge&logo=ieee&logoColor=white)](https://ieeexplore.ieee.org/abstract/document/11776467)
 
 **Biswadeep Sen**<sup>1,2</sup> · **Benoit R. Cottereau**<sup>2,3</sup> · **Nicolas Cuperlier**<sup>2,4</sup> · **Terence Sim**<sup>1,2</sup>
 
