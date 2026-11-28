@@ -5,9 +5,14 @@ The network output S is turned into the prediction Y_hat according to the data:
     event histograms: Y_hat = S            (direct regression of normalised counts)
 
 L_base is selected with `loss.type`:
-    plfl     polarity-aware focal loss on the logits S (Eqs. 18-19); occurrence maps only
-    mse      mean squared error between Y_hat and Y
-    l1_ssim  (1 - w) * L1 + w * clamp((1 - SSIM) / 2, 0, 1) between Y_hat and Y, w = ssim_weight
+    plfl     polarity-aware focal loss on the logits S (Eqs. 18-19)               occurrence maps
+    focal    standard sigmoid focal loss on the logits S (Lin et al., 2017)       occurrence maps
+    bce      binary cross-entropy on the logits S, optional positive weight      occurrence maps
+    dice     soft Dice loss on Y_hat                                              occurrence maps
+    iou      soft IoU (Jaccard) loss on Y_hat                                     occurrence maps
+    mse      mean squared error between Y_hat and Y                               both
+    l1       mean absolute error between Y_hat and Y                              both
+    l1_ssim  (1 - w) * L1 + w * clamp((1 - SSIM) / 2, 0, 1) between Y_hat and Y   both
 L_DDR is computed on the network output S.
 """
 
@@ -15,8 +20,36 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-LOSS_TYPES = ("plfl", "mse", "l1_ssim")
-LOSS_NAMES = {"plfl": "pol-FL", "mse": "MSE", "l1_ssim": "L1+SSIM"}
+LOSS_TYPES = ("plfl", "focal", "bce", "dice", "iou", "mse", "l1", "l1_ssim")
+LOSS_NAMES = {"plfl": "pol-FL", "focal": "Focal", "bce": "BCE", "dice": "Dice", "iou": "Soft-IoU",
+              "mse": "MSE", "l1": "L1", "l1_ssim": "L1+SSIM"}
+BINARY_ONLY_LOSSES = ("plfl", "focal", "bce", "dice", "iou")  # need binary occurrence targets
+LOGIT_LOSSES = ("plfl", "focal", "bce")                        # computed on the logits S
+
+
+def _binary(target, like):
+    return (target > 0.5).to(like.dtype)
+
+
+def focal_elementwise(logits, target, alpha, gamma):
+    """Per-element sigmoid focal loss, in the numerically stable BCE-with-logits form."""
+    p = torch.sigmoid(logits)
+    ce = F.binary_cross_entropy_with_logits(logits, target, reduction="none")
+    p_t = p * target + (1 - p) * (1 - target)
+    alpha_t = alpha * target + (1 - alpha) * (1 - target)
+    return alpha_t * ce * (1 - p_t) ** gamma
+
+
+class FocalLoss(nn.Module):
+    """Standard sigmoid focal loss, averaged over all elements (both polarities alike)."""
+
+    def __init__(self, alpha=0.75, gamma=2.0):
+        super().__init__()
+        self.alpha = float(alpha)
+        self.gamma = float(gamma)
+
+    def forward(self, logits, target):
+        return focal_elementwise(logits, _binary(target, logits), self.alpha, self.gamma).mean()
 
 
 class PolarityAwareFocalLoss(nn.Module):
@@ -24,8 +57,7 @@ class PolarityAwareFocalLoss(nn.Module):
 
     Per-element focal loss with balance `alpha` and focusing `gamma`, weighted per
     polarity channel by (lambda_+, lambda_-) (normalised to sum to 1), summed over
-    channels and averaged over batch, time and pixels. Computed from logits in the
-    numerically stable BCE-with-logits form.
+    channels and averaged over batch, time and pixels.
     """
 
     def __init__(self, alpha=0.75, gamma=2.0, polarity_weights=(0.5, 0.5)):
@@ -37,14 +69,51 @@ class PolarityAwareFocalLoss(nn.Module):
 
     def forward(self, logits, target):
         """logits, target: [B, T, 2, H, W]; target is binarised at 0.5."""
-        target = (target > 0.5).to(logits.dtype)
-        p = torch.sigmoid(logits)
-        ce = F.binary_cross_entropy_with_logits(logits, target, reduction="none")
-        p_t = p * target + (1 - p) * (1 - target)
-        alpha_t = self.alpha * target + (1 - self.alpha) * (1 - target)
-        focal = alpha_t * ce * (1 - p_t) ** self.gamma
+        focal = focal_elementwise(logits, _binary(target, logits), self.alpha, self.gamma)
         lam = self.polarity_weights.view(1, 1, -1, 1, 1)
         return (focal * lam).sum(dim=2).mean()
+
+
+class BCELoss(nn.Module):
+    """Binary cross-entropy on logits; pos_weight > 1 up-weights the (rare) event pixels."""
+
+    def __init__(self, pos_weight=1.0):
+        super().__init__()
+        self.register_buffer("pos_weight", torch.tensor(float(pos_weight)), persistent=False)
+
+    def forward(self, logits, target):
+        return F.binary_cross_entropy_with_logits(logits, _binary(target, logits),
+                                                  pos_weight=self.pos_weight)
+
+
+class SoftDiceLoss(nn.Module):
+    """1 - soft Dice between Y_hat and the binary target, per sample, averaged over the batch."""
+
+    def __init__(self, smooth=1.0):
+        super().__init__()
+        self.smooth = float(smooth)
+
+    def forward(self, pred, target):
+        p = pred.flatten(1)
+        t = _binary(target, pred).flatten(1)
+        inter = (p * t).sum(1)
+        dice = (2 * inter + self.smooth) / (p.sum(1) + t.sum(1) + self.smooth)
+        return 1 - dice.mean()
+
+
+class SoftIoULoss(nn.Module):
+    """1 - soft IoU (Jaccard) between Y_hat and the binary target, per sample, averaged."""
+
+    def __init__(self, smooth=1.0):
+        super().__init__()
+        self.smooth = float(smooth)
+
+    def forward(self, pred, target):
+        p = pred.flatten(1)
+        t = _binary(target, pred).flatten(1)
+        inter = (p * t).sum(1)
+        union = p.sum(1) + t.sum(1) - inter
+        return 1 - ((inter + self.smooth) / (union + self.smooth)).mean()
 
 
 def ssim(x, y, window, data_range=1.0):
@@ -133,22 +202,26 @@ class ETIDELoss(nn.Module):
     """
 
     def __init__(self, loss_type="plfl", representation="occurrence", focal_alpha=0.75,
-                 focal_gamma=2.0, polarity_weights=(0.5, 0.5), ssim_weight=0.5, ssim_window=11,
-                 ddr_weight=0.1, ddr_tau=0.1):
+                 focal_gamma=2.0, polarity_weights=(0.5, 0.5), bce_pos_weight=1.0,
+                 ssim_weight=0.5, ssim_window=11, ddr_weight=0.1, ddr_tau=0.1):
         super().__init__()
         if representation not in ("occurrence", "histogram"):
             raise ValueError(f"Unknown data representation '{representation}'")
-        if loss_type == "plfl":
-            if representation != "occurrence":
-                raise ValueError("loss.type=plfl needs binary occurrence maps; "
-                                 "use mse or l1_ssim for event histograms")
-            self.base = PolarityAwareFocalLoss(focal_alpha, focal_gamma, polarity_weights)
-        elif loss_type == "mse":
-            self.base = nn.MSELoss()
-        elif loss_type == "l1_ssim":
-            self.base = L1SSIMLoss(ssim_weight, ssim_window)
-        else:
+        if loss_type not in LOSS_TYPES:
             raise ValueError(f"Unknown loss type '{loss_type}', expected one of {LOSS_TYPES}")
+        if loss_type in BINARY_ONLY_LOSSES and representation != "occurrence":
+            raise ValueError(f"loss.type={loss_type} needs binary occurrence maps; "
+                             "use mse, l1 or l1_ssim for event histograms")
+        self.base = {
+            "plfl": lambda: PolarityAwareFocalLoss(focal_alpha, focal_gamma, polarity_weights),
+            "focal": lambda: FocalLoss(focal_alpha, focal_gamma),
+            "bce": lambda: BCELoss(bce_pos_weight),
+            "dice": lambda: SoftDiceLoss(),
+            "iou": lambda: SoftIoULoss(),
+            "mse": lambda: nn.MSELoss(),
+            "l1": lambda: nn.L1Loss(),
+            "l1_ssim": lambda: L1SSIMLoss(ssim_weight, ssim_window),
+        }[loss_type]()
         self.loss_type = loss_type
         self.representation = representation
         self.name = LOSS_NAMES[loss_type]
@@ -160,7 +233,7 @@ class ETIDELoss(nn.Module):
         return torch.sigmoid(output) if self.representation == "occurrence" else output
 
     def forward(self, output, target):
-        if self.loss_type == "plfl":
+        if self.loss_type in LOGIT_LOSSES:
             l_base = self.base(output, target)
         else:
             l_base = self.base(self.predict(output), target)
@@ -177,6 +250,7 @@ def build_loss(cfg):
         focal_alpha=float(lc.get("focal_alpha", 0.75)),
         focal_gamma=float(lc.get("focal_gamma", 2.0)),
         polarity_weights=[float(v) for v in lc.get("polarity_weights", (0.5, 0.5))],
+        bce_pos_weight=float(lc.get("bce_pos_weight", 1.0)),
         ssim_weight=float(lc.get("ssim_weight", 0.5)),
         ssim_window=int(lc.get("ssim_window", 11)),
         ddr_weight=float(lc.get("ddr_weight", 0.1)),

@@ -29,7 +29,7 @@
 
 **🎉 The full E-TIDE training and evaluation code is out, and it's more flexible than ever!**
 
-- 🎛️ **3 loss functions:** polarity-aware focal loss (on occurrence maps), MSE, or L1 + SSIM, each paired with our temporal difference regularizer.
+- 🎛️ **8 loss functions:** polarity-aware focal, standard focal, BCE, Dice and soft IoU (on occurrence maps), plus MSE, L1 and L1 + SSIM, each paired with our temporal difference regularizer.
 - 🧩 **2 event representations:** binary occurrence maps or normalised event histograms. Switch with a single flag.
 - 📏 **2 model sizes:** the featherweight **0.43M** `normal` model, or the **44.7M** `large` model when you want more capacity.
 - 🎯 **Activity-masked gating:** point the channel gate at where the events actually are with `--gate-pooling activity`.

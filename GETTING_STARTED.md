@@ -32,10 +32,16 @@ The base loss is one of:
 | `loss.type` | Base loss | Applied to | Data |
 |---|---|---|---|
 | `plfl` (default) | polarity-aware focal loss with separate ON/OFF weights `(lambda_+, lambda_-)` | logits `S` | occurrence only |
+| `focal` | standard sigmoid focal loss (`alpha`, `gamma`), both polarities weighted alike | logits `S` | occurrence only |
+| `bce` | binary cross-entropy; `loss.bce_pos_weight` > 1 up-weights the rare event pixels | logits `S` | occurrence only |
+| `dice` | soft Dice loss, per sample | `Y_hat` | occurrence only |
+| `iou` | soft IoU (Jaccard) loss, per sample | `Y_hat` | occurrence only |
 | `mse` | mean squared error | `Y_hat` | both |
+| `l1` | mean absolute error | `Y_hat` | both |
 | `l1_ssim` | `(1 - w) * L1 + w * clamp((1 - SSIM) / 2, 0, 1)`, `w = ssim_weight` (0.5); 11x11 Gaussian SSIM (sigma 1.5, zero padding) per frame and polarity | `Y_hat` | both |
 
-DDR is always computed on the network output `S`.
+DDR is always computed on the network output `S`. With equal polarity weights `(0.5, 0.5)`, `plfl`
+equals `focal`; they differ once `loss.polarity_weights` is set otherwise.
 
 Two model sizes are available:
 
@@ -50,7 +56,8 @@ Two model sizes are available:
 configs/etram_10to10.yaml            eTraM 10 -> 10 configuration
 etide/model.py                       ETIDE, EventEncoder, TIDEInteractionCore, TIDEBlock, TIDE,
                                      StaticMixing, DynamicGating, EventDecoder
-etide/losses.py                      PolarityAwareFocalLoss, DifferenceDivergenceRegularizer, ETIDELoss
+etide/losses.py                      PolarityAwareFocalLoss, FocalLoss, BCELoss, SoftDiceLoss, SoftIoULoss,
+                                     L1SSIMLoss, DifferenceDivergenceRegularizer, ETIDELoss
 etide/data.py                        EventFrameDataset (sliding windows over .npz clips)
 etide/engine.py                      train / evaluation loops
 train.py                             training entry point
@@ -103,7 +110,7 @@ python train.py --config configs/etram_10to10.yaml --data histogram --size large
 |---|---|---|
 | `--data` | `data.representation` | `occurrence` (default), `histogram` |
 | `--size` | `model.size` | `normal` (default), `large` |
-| `--loss` | `loss.type` | `plfl` (default, occurrence only), `mse`, `l1_ssim` |
+| `--loss` | `loss.type` | occurrence only: `plfl` (default), `focal`, `bce`, `dice`, `iou`; both: `mse`, `l1`, `l1_ssim` |
 | `--gate-pooling` | `model.gate_pooling` | `global` (default), `activity` (quantile `model.activity_quantile`) |
 
 Outputs go to `train.work_dir`, which defaults to `work_dirs/etram_10to10_{data}_{size}_{loss}_{pooling}/`
@@ -154,6 +161,7 @@ The saved `.npz` holds `inputs`, `trues` and `preds = Y_hat`, each `[N, T, 2, H,
 | base loss | `loss.type` | `plfl` |
 | `alpha`, `gamma` (focal) | `loss.focal_alpha`, `loss.focal_gamma` | 0.75, 2.0 |
 | `(lambda_+, lambda_-)` | `loss.polarity_weights` | (0.5, 0.5) |
+| BCE positive weight (`bce`) | `loss.bce_pos_weight` | 1.0 |
 | SSIM weight `w`, window (`l1_ssim`) | `loss.ssim_weight`, `loss.ssim_window` | 0.5, 11 |
 | `alpha_DDR`, `tau` | `loss.ddr_weight`, `loss.ddr_tau` | 0.1, 0.1 |
 

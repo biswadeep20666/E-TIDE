@@ -17,7 +17,7 @@ import torch
 
 from etide.data import REPRESENTATIONS, build_dataloader, resolve_data
 from etide.engine import evaluate, train_one_epoch
-from etide.losses import LOSS_TYPES, build_loss
+from etide.losses import BINARY_ONLY_LOSSES, LOSS_TYPES, build_loss
 from etide.model import GATE_POOLING, MODEL_SIZES, build_model, resolve_model_size
 from etide.utils import (count_parameters, load_checkpoint, load_config, save_checkpoint,
                          save_config, seed_everything, setup_logger)
@@ -55,9 +55,9 @@ def main():
     cfg["model"]["gate_pooling"] = str(cfg["model"].get("gate_pooling", "global")).lower()
     resolve_data(cfg["data"], args.data, args.data_root)
     rep = cfg["data"]["representation"]
-    if cfg["loss"]["type"] == "plfl" and rep != "occurrence":
-        raise ValueError("loss.type=plfl needs binary occurrence maps; use --loss mse or "
-                         "--loss l1_ssim with --data histogram")
+    if cfg["loss"]["type"] in BINARY_ONLY_LOSSES and rep != "occurrence":
+        raise ValueError(f"loss.type={cfg['loss']['type']} needs binary occurrence maps; use "
+                         "--loss mse, l1 or l1_ssim with --data histogram")
     if args.work_dir:
         cfg["train"]["work_dir"] = args.work_dir
     if args.epochs is not None:

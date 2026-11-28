@@ -35,12 +35,16 @@ model:
   layer_scale_init: 1.0e-2
 
 loss:
-  type: plfl                    # plfl | mse | l1_ssim   (plfl needs occurrence maps)
-  # plfl: polarity-aware focal loss on the logits
+  # occurrence maps only: plfl | focal | bce | dice | iou
+  # both representations : mse | l1 | l1_ssim
+  type: plfl
+  # plfl / focal: (polarity-aware) focal loss on the logits
   focal_alpha: 0.75             # alpha
   focal_gamma: 2.0              # gamma
-  polarity_weights: [0.5, 0.5]  # (lambda_+, lambda_-)
-  # mse / l1_ssim are computed on the prediction Y_hat (see data.representation)
+  polarity_weights: [0.5, 0.5]  # (lambda_+, lambda_-), plfl only
+  # bce: binary cross-entropy on the logits; > 1 up-weights the rare event pixels
+  bce_pos_weight: 1.0
+  # dice / iou / mse / l1 / l1_ssim are computed on the prediction Y_hat (see data.representation)
   # l1_ssim: (1 - ssim_weight) * L1 + ssim_weight * clamp((1 - SSIM) / 2, 0, 1)
   ssim_weight: 0.5
   ssim_window: 11
