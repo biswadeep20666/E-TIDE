@@ -120,10 +120,13 @@ Parts of our code implementation were inspired by [OpenSTL](https://github.com/c
 If you find E-TIDE useful in your research, please cite our paper:
 
 ```bibtex
-@article{sen2026etide,
-  title   = {E-TIDE: Fast, Structure-Preserving Motion Forecasting from Event Sequences},
-  author  = {Sen, Biswadeep and Cottereau, Benoit R. and Cuperlier, Nicolas and Sim, Terence},
-  journal = {arXiv preprint arXiv:2603.27757},
-  year    = {2026}
+@inproceedings{sen2026etide,
+  title     = {E-TIDE: Fast, Structure-Preserving Motion Forecasting from Event Sequences},
+  author    = {Sen, Biswadeep and Cottereau, Benoit R. and Cuperlier, Nicolas and Sim, Terence},
+  booktitle = {2026 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  address   = {Pittsburgh, PA, USA},
+  pages     = {4999--5006},
+  year      = {2026},
+  doi       = {10.1109/IROS61738.2026.11776467}
 }
 ```
