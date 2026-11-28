@@ -1,7 +1,7 @@
 <svg width="854" height="196" viewBox="0 0 854 196" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <style>
   .emoji{font-size:56px;font-family:Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif}
-  .sub{font-size:21px;font-weight:600;fill:#eeeeee;letter-spacing:0.8px;
+  .sub{font-size:21px;font-weight:600;fill:#ffffff;letter-spacing:0.8px;
        font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif}
   .venue{font-weight:800;fill:#ffffff}
 </style>
