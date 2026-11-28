@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://ieeexplore.ieee.org/abstract/document/11776467"><img src="assets/etide_banner.svg" alt="E-TIDE · IROS 2026 · Pittsburgh" width="100%" /></a>
+<a href="https://ieeexplore.ieee.org/abstract/document/11776467"><img src="assets/etide_banner_wave.svg" alt="E-TIDE · IROS 2026 · Pittsburgh" width="100%" /></a>
 
 ### Fast, Structure-Preserving Motion Forecasting from Event Sequences
 
