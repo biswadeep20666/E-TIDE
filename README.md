@@ -6,7 +6,7 @@
 
 **Biswadeep Sen**<sup>1,2</sup> · **Benoit R. Cottereau**<sup>2,3</sup> · **Nicolas Cuperlier**<sup>2,4</sup> · **Terence Sim**<sup>1,2</sup>
 
-<sup>1</sup>National University of Singapore · <sup>2</sup>IPAL, CNRS IRL 2955 · <sup>3</sup>CerCo, CNRS UMR 5549 · <sup>4</sup>ETIS, CY Cergy Paris Université
+<sub><sup>1</sup>National University of Singapore · <sup>2</sup>IPAL, CNRS IRL 2955 · <sup>3</sup>CerCo, CNRS UMR 5549 · <sup>4</sup>ETIS, CY Cergy Paris Université</sub>
 
 **[📄 Paper (IEEE)](https://ieeexplore.ieee.org/abstract/document/11776467)** &nbsp;|&nbsp;
 **[📝 arXiv](https://arxiv.org/abs/2603.27757)** &nbsp;|&nbsp;
