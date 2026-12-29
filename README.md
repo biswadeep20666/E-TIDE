@@ -100,6 +100,12 @@ python test.py --ckpt work_dirs/etram_10to10_occurrence_normal_plfl_global/check
 
 See **[GETTING_STARTED.md](GETTING_STARTED.md)** for the data format, the occurrence and histogram representations, model sizes, loss options, resuming and saving predictions.
 
+## Pretrained Models
+
+| 🪶 **E-TIDE Normal** · Occurrence Maps | 🌊 **E-TIDE Large** · Event Histograms |
+|:---:|:---:|
+| **[⬇️ Download](https://github.com/biswadeep20666/E-TIDE/releases/download/v1.0/etide_etram_occurrence_normal.pth)** | **[⬇️ Download](https://github.com/biswadeep20666/E-TIDE/releases/download/v1.0/etide_etram_histogram_large.pth)** |
+
 ## Release Status
 
 - [x] Training and evaluation code
