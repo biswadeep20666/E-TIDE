@@ -109,11 +109,9 @@ See **[GETTING_STARTED.md](GETTING_STARTED.md)** for the data format, the occurr
 ## Release Status
 
 - [x] Training and evaluation code
-- [ ] Pretrained checkpoints
+- [x] Pretrained checkpoints
 - [ ] Data preparation instructions
 - [ ] Reproducible benchmark scripts
-
-Pretrained models will be released here.
 
 ## Acknowledgements
 
