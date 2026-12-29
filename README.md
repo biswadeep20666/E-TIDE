@@ -93,6 +93,7 @@ pip install -r requirements.txt                      # PyTorch >= 2.0, numpy, py
 
 # Put the eTraM .npz clips (train/ val/ test/) under data/, e.g.
 mkdir -p data && ln -s /path/to/etram_npz_10_10_binary_30hz_crop512_with_BG data/
+python prepare_etram.py --data occurrence --src /path/to/ETram   # or build them from raw eTraM
 
 python train.py --config configs/etram_10to10.yaml   # 10 -> 10 forecasting on eTraM
 python test.py --ckpt work_dirs/etram_10to10_occurrence_normal_plfl_global/checkpoints/best.pth
