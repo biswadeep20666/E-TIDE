@@ -102,6 +102,8 @@ See **[GETTING_STARTED.md](GETTING_STARTED.md)** for the data format, the occurr
 
 ## Pretrained Models
 
+Trained on the **eTraM** dataset.
+
 | 🪶 **E-TIDE Normal** · Occurrence Maps | 🌊 **E-TIDE Large** · Event Histograms |
 |:---:|:---:|
 | **[⬇️ Download](https://github.com/biswadeep20666/E-TIDE/releases/download/v1.0/etide_etram_occurrence_normal.pth)** | **[⬇️ Download](https://github.com/biswadeep20666/E-TIDE/releases/download/v1.0/etide_etram_histogram_large.pth)** |
