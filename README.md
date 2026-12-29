@@ -109,6 +109,12 @@ Trained on the **eTraM** dataset.
 |:---:|:---:|
 | **[⬇️ Download](https://github.com/biswadeep20666/E-TIDE/releases/download/v1.0/etide_etram_occurrence_normal.pth)** | **[⬇️ Download](https://github.com/biswadeep20666/E-TIDE/releases/download/v1.0/etide_etram_histogram_large.pth)** |
 
+## Release Status
+
+- [x] Training and evaluation code
+- [x] Pretrained checkpoints
+- [x] Data preparation script
+
 ## Acknowledgements
 
 Parts of our code implementation were inspired by [OpenSTL](https://github.com/chengtan9907/OpenSTL), an open-source toolbox for spatiotemporal predictive learning. Go check out the great work they are doing! 🙌
